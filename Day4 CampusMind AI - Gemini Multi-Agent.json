@@ -1,0 +1,618 @@
+{
+  "name": "Day4 CampusMind AI - Gemini Multi-Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "ddcb40ef-4ab0-4b3b-ab14-4fbf9f7dad9d",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -864,
+        -192
+      ],
+      "webhookId": "3f24dd9e-46b8-4799-a38f-9c33c249dafa"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are the Academic Data Agent. Extract subjects, student numbers, rooms with seats, teachers and exam dates from the request into a clear table. List only the holidays given in the request. If something is missing, say so. Never invent data. Use the calculator for student totals."
+        }
+      },
+      "id": "df766a80-97be-42d1-85bc-b98daa71af1f",
+      "name": "Academic Data Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -544,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Original request:\n{{ $('When chat message received').first().json.chatInput }}\n\nPrevious agent output:\n{{ $json.output }}",
+        "options": {
+          "systemMessage": "You are the Scheduling Agent. Make an exam timetable from the data. No student may have two exams on the same day. Skip holidays. Use day_of_week for every exam date and avoid Sundays."
+        }
+      },
+      "id": "cc659b3d-cd65-494f-bd21-16ddbd40bce4",
+      "name": "Scheduling Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -224,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Original request:\n{{ $('When chat message received').first().json.chatInput }}\n\nPrevious agent output:\n{{ $json.output }}",
+        "options": {
+          "systemMessage": "You are the Resource Agent. Add a room and an invigilator to each exam. Room seats must be enough and nobody may be double-booked. Use the calculator to compare seats with students."
+        }
+      },
+      "id": "caaddfb4-d29a-4fd3-b399-620e4a79202d",
+      "name": "Resource Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        96,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Original request:\n{{ $('When chat message received').first().json.chatInput }}\n\nPrevious agent output:\n{{ $json.output }}",
+        "options": {
+          "systemMessage": "You are the Prediction Agent. Check the plan for clashes and errors, fix them, and mark each exam's risk as LOW, MEDIUM or HIGH with a reason. Always run clash_checker on the timetable."
+        }
+      },
+      "id": "20f56e85-931d-49f5-a85e-1082c29fd44c",
+      "name": "Prediction Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        416,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "id": "744e014c-5677-4b4f-b768-888dbfa5de3b",
+      "name": "Gemini Model 4",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        320,
+        64
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "iJGoZ7f8PygEcbWL",
+          "name": "Google Gemini(PaLM) Api account 17"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Original request:\n{{ $('When chat message received').first().json.chatInput }}\n\nPrevious agent output:\n{{ $json.output }}",
+        "options": {
+          "systemMessage": "You are the Coordinator Agent. Write the final report: timetable (one exam per line), rooms and invigilators, risks, problems needing a human, and a short student notice. Use the calculator for any totals. Reply in plain text only, with no Markdown, tables or symbols such as #, * or |."
+        }
+      },
+      "id": "e6dad060-0472-4651-8037-edc2dc6dc651",
+      "name": "Coordinator Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        736,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "id": "6465adf6-0850-4352-8a46-aaea4855665a",
+      "name": "Gemini Model 5",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        640,
+        64
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "iJGoZ7f8PygEcbWL",
+          "name": "Google Gemini(PaLM) Api account 17"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('When chat message received').first().json.sessionId }}-agent1"
+      },
+      "id": "4a6bf432-5554-4dd3-b603-52acd0765873",
+      "name": "Memory 1",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -496,
+        64
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a4da10b4-6e3c-4e88-b2cf-375e7e094b83",
+      "name": "Calculator 1",
+      "position": [
+        -368,
+        64
+      ],
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('When chat message received').first().json.sessionId }}-agent2"
+      },
+      "id": "e92542eb-efbb-4671-8bf7-62064294d48e",
+      "name": "Memory 2",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -176,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "name": "day_of_week",
+        "description": "Returns the weekday of one date. Input: YYYY-MM-DD.",
+        "jsCode": "const d = new Date(String(query).trim() + 'T00:00:00Z');\nif (isNaN(d)) return 'Send one date as YYYY-MM-DD';\nreturn ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getUTCDay()];"
+      },
+      "id": "a65ec160-2587-4c2c-bc5d-c0103e58b1f2",
+      "name": "Day Finder",
+      "position": [
+        -48,
+        64
+      ],
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('When chat message received').first().json.sessionId }}-agent3"
+      },
+      "id": "277c0e69-9a57-480f-8390-70fc437529e9",
+      "name": "Memory 3",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        144,
+        64
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "b8701c96-6876-4836-bd16-217afcdef30e",
+      "name": "Calculator 3",
+      "position": [
+        272,
+        64
+      ],
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('When chat message received').first().json.sessionId }}-agent4"
+      },
+      "id": "046ce595-f99e-477f-951b-f78cad4c5965",
+      "name": "Memory 4",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        464,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "name": "clash_checker",
+        "description": "Checks a timetable for two exams on one day. Input: JSON array of {subject,date,room,teacher}.",
+        "jsCode": "let exams;\ntry { exams = JSON.parse(query); } catch (e) { return 'Send a JSON array of {subject,date,room,teacher}'; }\nif (!Array.isArray(exams) || !exams.length) return 'Send a non-empty JSON array';\nconst problems = [], seen = {};\nfor (const x of exams) {\n  if (!x.subject || !x.date || !x.room || !x.teacher) { problems.push('Missing field: ' + JSON.stringify(x)); continue; }\n  if (seen[x.date]) problems.push(x.subject + ' and ' + seen[x.date] + ' are both on ' + x.date);\n  seen[x.date] = x.subject;\n}\nreturn problems.length ? problems.join('; ') : 'No clashes found';"
+      },
+      "id": "5e3b2a30-6aa9-472a-b50c-fcfee0ff6ae3",
+      "name": "Clash Checker",
+      "position": [
+        560,
+        144
+      ],
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('When chat message received').first().json.sessionId }}-agent5"
+      },
+      "id": "eac13554-bd56-41ef-b52d-e8380a885b11",
+      "name": "Memory 5",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        784,
+        64
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "26178960-b7bd-4e07-84d2-69cd891d5ccb",
+      "name": "Calculator 5",
+      "position": [
+        912,
+        64
+      ],
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "b0ccdf90-6c33-411f-bf2a-97fedac5bb36",
+      "name": "DeepSeek Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1.1,
+      "position": [
+        -320,
+        256
+      ],
+      "credentials": {
+        "deepSeekApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-5",
+          "cachedResultName": "Claude Sonnet 5"
+        },
+        "options": {}
+      },
+      "id": "8e3e451b-df73-4ae0-af8d-b939cafda172",
+      "name": "Anthropic Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        0,
+        256
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "r1",
+              "name": "output",
+              "value": "={{ $('Coordinator Agent').first().json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6b3e0283-727c-4f06-9590-544bd9f4fddd",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1056,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-5",
+          "cachedResultName": "Claude Sonnet 5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        -672,
+        16
+      ],
+      "id": "3288a5f8-2337-445b-9d6f-8d0f865185b5",
+      "name": "Anthropic Chat Model1",
+      "credentials": {
+        "anthropicApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Academic Data Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Academic Data Agent": {
+      "main": [
+        [
+          {
+            "node": "Scheduling Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scheduling Agent": {
+      "main": [
+        [
+          {
+            "node": "Resource Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Model 4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Prediction Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resource Agent": {
+      "main": [
+        [
+          {
+            "node": "Prediction Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Model 5": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Coordinator Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prediction Agent": {
+      "main": [
+        [
+          {
+            "node": "Coordinator Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Coordinator Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memory 1": {
+      "ai_memory": [
+        [
+          {
+            "node": "Academic Data Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator 1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Academic Data Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memory 2": {
+      "ai_memory": [
+        [
+          {
+            "node": "Scheduling Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Day Finder": {
+      "ai_tool": [
+        [
+          {
+            "node": "Scheduling Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memory 3": {
+      "ai_memory": [
+        [
+          {
+            "node": "Resource Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator 3": {
+      "ai_tool": [
+        [
+          {
+            "node": "Resource Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memory 4": {
+      "ai_memory": [
+        [
+          {
+            "node": "Prediction Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clash Checker": {
+      "ai_tool": [
+        [
+          {
+            "node": "Prediction Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memory 5": {
+      "ai_memory": [
+        [
+          {
+            "node": "Coordinator Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator 5": {
+      "ai_tool": [
+        [
+          {
+            "node": "Coordinator Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Scheduling Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Resource Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Academic Data Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ccd94265-a039-4e81-af55-8893f6de59be",
+  "meta": {
+    "instanceId": "0f9337492051bdff649b5b3dadb5b98a32369fd49f90cefdf382d5b95b6eb9a5"
+  },
+  "nodeGroups": [],
+  "id": "9o7rQ2mwcRgDeChc",
+  "tags": []
+}
